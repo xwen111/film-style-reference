@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>全球名导演视觉风格图鉴 · Director Style Library</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-card: #181b22;
+    --bg-card-2: #1f242d;
+    --text: #ececf1;
+    --text-dim: #9aa3b2;
+    --accent: #ffb84d;
+    --border: #2a3140;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI",
+      Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 48px 24px 24px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(
+      ellipse at top,
+      rgba(255, 184, 77, 0.08),
+      transparent 60%
+    );
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(24px, 4vw, 38px);
+    letter-spacing: 0.04em;
+  }
+  header p {
+    margin: 0;
+    color: var(--text-dim);
+    max-width: 720px;
+    margin-inline: auto;
+    font-size: 14px;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(15, 17, 21, 0.95);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+  .filter-bar button {
+    background: var(--bg-card);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .filter-bar button:hover { color: var(--text); border-color: var(--accent); }
+  .filter-bar button.active {
+    background: var(--accent);
+    color: #1a1a1a;
+    border-color: var(--accent);
+  }
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: #000;
+    cursor: pointer;
+  }
+  .card-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .card-cover:hover img { transform: scale(1.05); }
+  .card-cover::after {
+    content: "点击展开参考图 →";
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.7);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card-cover:hover::after { opacity: 1; }
+  .card-body { padding: 16px; flex: 1; }
+  .card-region {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(255, 184, 77, 0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+  }
+  .card-en {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: #cdd3df;
+    margin-bottom: 12px;
+  }
+  .swatches {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .tag {
+    background: var(--bg-card-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  .prompt-box {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 11px;
+    color: #b8c4d6;
+    margin-top: 8px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .prompt-label {
+    font-size: 10px;
+    color: var(--accent);
+    margin-top: 10px;
+    margin-bottom: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Modal / Gallery */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 100;
+    display: none;
+    overflow-y: auto;
+    padding: 40px 20px;
+  }
+  .modal.open { display: block; }
+  .modal-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .modal-header h2 { margin: 0 0 6px; font-size: 24px; }
+  .modal-header p { margin: 0; color: var(--text-dim); font-size: 13px; }
+  .close-btn {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .close-btn:hover { background: var(--accent); color: #1a1a1a; }
+  .modal-body { padding: 24px; }
+  .modal-section-title {
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    margin: 24px 0 12px;
+    text-transform: uppercase;
+  }
+  .modal-section-title:first-child { margin-top: 0; }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .gallery a {
+    display: block;
+    aspect-ratio: 2 / 3;
+    background: var(--bg-card-2);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    text-decoration: none;
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .gallery a:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .gallery a img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gallery a .caption {
+    position: absolute;
+    inset: auto 0 0 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+    padding: 12px 10px 10px;
+    font-size: 12px;
+  }
+  .film-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .film-tile {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.15s;
+  }
+  .film-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .film-tile-img-wrap {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    background: #0a0d12;
+    overflow: hidden;
+  }
+  .film-tile-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+  .film-tile:hover .film-tile-img-wrap img { transform: scale(1.05); }
+  .film-tile-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+  .film-tile-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 11px;
+    background: linear-gradient(135deg, #2a3140, #1a1d24);
+    padding: 12px;
+    text-align: center;
+  }
+  .film-tile .caption {
+    padding: 10px;
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .search-grid a {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .search-grid a:hover {
+    background: var(--accent);
+    color: #1a1a1a;
+    border-color: var(--accent);
+  }
+  .search-grid a small {
+    display: block;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .search-grid a:hover small { color: rgba(0, 0, 0, 0.6); }
+  footer {
+    text-align: center;
+    padding: 32px 24px;
+    color: var(--text-dim);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 全球名导演视觉风格图鉴</h1>
+  <p>整理 17 位经典导演 / 工作室的视觉语言、调色、构图特征与可直接复制的 AI 提示词关键词。点击任一卡片展开参考图与外部图库链接。</p>
+</header>
+
+<div class="filter-bar" id="filterBar">
+  <button data-region="all" class="active">全部</button>
+  <button data-region="west">欧美</button>
+  <button data-region="asia">亚洲</button>
+  <button data-region="anim">动画</button>
+</div>
+
+<main id="cards"></main>
+
+<div class="modal" id="modal">
+  <div class="modal-inner" id="modalInner"></div>
+</div>
+
+<footer>
+  数据来源：StudioBinder、BFI、Criterion、维基百科。图片版权归原作者所有，本页仅作学习参考。
+</footer>
+
+<script>
+/* 每位导演的资料结构 */
+const directors = [
+  {
+    id: "wes-anderson",
+    region: "west",
+    cn: "韦斯·安德森",
+    en: "Wes Anderson",
+    desc: "完美对称构图 + 马卡龙调色板 + 童话剧场感。镜头与场景完全垂直（planimetric），人物水平/垂直移动，每一帧像精心摆放的洋娃娃屋。",
+    swatches: ["#f4c8c0", "#e9b87a", "#a4c8d8", "#7ba17a", "#d4b8e0"],
+    tags: ["对称构图", "马卡龙色", "中央透视", "幽默复古", "微缩布景"],
+    prompt: "Wes Anderson style, symmetrical composition, centered framing, pastel color palette (mint, peach, mustard, dusty pink), planimetric staging, vintage 1960s aesthetic, dollhouse-like set, deadpan whimsy, 35mm film, soft natural light",
+    poster: "https://upload.wikimedia.org/wikipedia/en/1/1c/The_Grand_Budapest_Hotel.png",
+    posterCaption: "The Grand Budapest Hotel (2014)",
+    films: [
+      {cn:"The Grand Budapest Hotel", wiki:"The Grand Budapest Hotel"},
+      {cn:"Moonrise Kingdom", wiki:"Moonrise Kingdom"},
+      {cn:"Asteroid City", wiki:"Asteroid City"},
+      {cn:"The French Dispatch", wiki:"The French Dispatch"},
+      {cn:"Isle of Dogs", wiki:"Isle of Dogs (film)"}
+    ]
+  },
+  {
+    id: "nolan",
+    region: "west",
+    cn: "克里斯托弗·诺兰",
+    en: "Christopher Nolan",
+    desc: "IMAX 大画幅胶片 + 实拍特效优先。极少 CGI，钟爱实景爆破。冷峻的工业感蓝灰调，几何感强的城市/太空构图，自然光与高对比。",
+    swatches: ["#2c3e50", "#5d6d7e", "#cd853f", "#1a1a1a", "#e8e4d0"],
+    tags: ["IMAX 70mm", "实拍特效", "蓝灰冷调", "非线性叙事", "高对比"],
+    prompt: "Christopher Nolan style, IMAX 70mm film, practical effects, cold blue-grey color grading, high contrast natural lighting, monumental architectural composition, photochemical color timing, atmospheric realism, anamorphic widescreen",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/4/4a/Oppenheimer_%28film%29.jpg/250px-Oppenheimer_%28film%29.jpg",
+    posterCaption: "Oppenheimer (2023)",
+    films: [
+      {cn:"Oppenheimer", wiki:"Oppenheimer (film)"},
+      {cn:"Interstellar", wiki:"Interstellar (film)"},
+      {cn:"Inception", wiki:"Inception"},
+      {cn:"Dunkirk", wiki:"Dunkirk (2017 film)"},
+      {cn:"Tenet", wiki:"Tenet (film)"},
+      {cn:"The Dark Knight", wiki:"The Dark Knight"}
+    ]
+  },
+  {
+    id: "kubrick",
+    region: "west",
+    cn: "斯坦利·库布里克",
+    en: "Stanley Kubrick",
+    desc: "一点透视 + 绝对对称。镜头始终居中，所有平行线汇向单一灭点，制造一种逼人不适的庄严感。摄影师出身的他像处理静态摄影般控制每一帧。",
+    swatches: ["#8b0000", "#fff8dc", "#2f4f4f", "#daa520", "#1c1c1c"],
+    tags: ["一点透视", "对称构图", "长走廊", "心理压迫感", "古典配乐"],
+    prompt: "Stanley Kubrick style, one-point perspective, perfect bilateral symmetry, long corridor vanishing point, centered subject, clinical sterile composition, psychological unease, 70mm film grain, Steadicam tracking",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/1/1d/The_Shining_%281980%29_U.K._release_poster_-_The_tide_of_terror_that_swept_America_IS_HERE.jpg/250px-The_Shining_%281980%29_U.K._release_poster_-_The_tide_of_terror_that_swept_America_IS_HERE.jpg",
+    posterCaption: "The Shining (1980)",
+    films: [
+      {cn:"The Shining", wiki:"The Shining (film)"},
+      {cn:"2001: A Space Odyssey", wiki:"2001: A Space Odyssey (film)"},
+      {cn:"A Clockwork Orange", wiki:"A Clockwork Orange (film)"},
+      {cn:"Barry Lyndon", wiki:"Barry Lyndon"},
+      {cn:"Full Metal Jacket", wiki:"Full Metal Jacket"}
+    ]
+  },
+  {
+    id: "tarantino",
+    region: "west",
+    cn: "昆汀·塔伦蒂诺",
+    en: "Quentin Tarantino",
+    desc: "标志性后备箱视角（trunk shot）+ 浓郁高饱和色彩。70 年代剥削电影质感，红得发血、黑得发亮，对话即调度，胶片颗粒强烈。",
+    swatches: ["#c41e3a", "#1c1c1c", "#fff8dc", "#d4af37", "#8b4513"],
+    tags: ["后备箱视角", "高饱和红黑", "Technicolor 复古", "长对话场景", "B 级片致敬"],
+    prompt: "Quentin Tarantino style, low-angle trunk shot, super saturated red and deep black, aged Technicolor look, anamorphic 35mm grain, retro 70s exploitation aesthetic, neon diner lighting, expressive high-key lighting",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/3/3b/Pulp_Fiction_%281994%29_poster.jpg/250px-Pulp_Fiction_%281994%29_poster.jpg",
+    posterCaption: "Pulp Fiction (1994)",
+    films: [
+      {cn:"Pulp Fiction", wiki:"Pulp Fiction"},
+      {cn:"Kill Bill", wiki:"Kill Bill: Volume 1"},
+      {cn:"Reservoir Dogs", wiki:"Reservoir Dogs"},
+      {cn:"Once Upon a Time in Hollywood", wiki:"Once Upon a Time in Hollywood"},
+      {cn:"Django Unchained", wiki:"Django Unchained"}
+    ]
+  },
+  {
+    id: "fincher",
+    region: "west",
+    cn: "大卫·芬奇",
+    en: "David Fincher",
+    desc: "极致克制的低调照明。压缩高光、保持黑色清晰，整体橙青双色调（teal & orange）。讨厌饱和、讨厌洋红，practical light（场景内可见光源）做主光。",
+    swatches: ["#1a2332", "#3d5266", "#b8651e", "#0a0d12", "#5a6470"],
+    tags: ["低调照明", "Teal & Orange", "去饱和", "Practical 灯光", "精密构图"],
+    prompt: "David Fincher style, low-key lighting, narrow exposure range, teal and orange color grading, desaturated palette, practical light sources as key, deep clean blacks, meticulous geometric framing, digital crisp",
+    poster: "https://upload.wikimedia.org/wikipedia/en/f/fc/Fight_Club_poster.jpg",
+    posterCaption: "Fight Club (1999)",
+    films: [
+      {cn:"Fight Club", wiki:"Fight Club"},
+      {cn:"Se7en", wiki:"Seven (1995 film)"},
+      {cn:"Zodiac", wiki:"Zodiac (film)"},
+      {cn:"The Social Network", wiki:"The Social Network"},
+      {cn:"Gone Girl", wiki:"Gone Girl (film)"},
+      {cn:"Mindhunter", wiki:"Mindhunter (TV series)"}
+    ]
+  },
+  {
+    id: "villeneuve",
+    region: "west",
+    cn: "丹尼斯·维伦纽瓦",
+    en: "Denis Villeneuve",
+    desc: "纪念碑式宏大构图。人物常以剪影置于巨大景观前——沙漠橙红、混凝土灰、雾霾黄。与摄影大师 Roger Deakins 合作的色彩区块（color block）美学。",
+    swatches: ["#d76842", "#5a4a3a", "#8a8068", "#1f2a35", "#e8a86b"],
+    tags: ["纪念碑构图", "色彩分区", "剪影人物", "雾霾黄", "巨物感"],
+    prompt: "Denis Villeneuve style, monumental scale composition, silhouetted figure against vast landscape, color block environments (orange desert, grey concrete, hazy yellow fog), Roger Deakins lighting, atmospheric haze, brutalist architecture",
+    poster: "https://upload.wikimedia.org/wikipedia/en/9/9b/Blade_Runner_2049_poster.png",
+    posterCaption: "Blade Runner 2049 (2017)",
+    films: [
+      {cn:"Dune", wiki:"Dune (2021 film)"},
+      {cn:"Blade Runner 2049", wiki:"Blade Runner 2049"},
+      {cn:"Arrival", wiki:"Arrival (film)"},
+      {cn:"Sicario", wiki:"Sicario (2015 film)"},
+      {cn:"Prisoners", wiki:"Prisoners (2013 film)"}
+    ]
+  },
+  {
+    id: "burton",
+    region: "west",
+    cn: "蒂姆·伯顿",
+    en: "Tim Burton",
+    desc: "哥特童话美学。德国表现主义影响——拉长的建筑、弯曲的线条、对比强烈的黑白条纹，再点缀糖果色。角色总是大眼、瘦削、苍白。",
+    swatches: ["#1a1a1a", "#f5f5f5", "#8b008b", "#ff6347", "#4b0082"],
+    tags: ["哥特童话", "黑白条纹", "拉长扭曲建筑", "苍白人物", "糖果色点缀"],
+    prompt: "Tim Burton style, gothic whimsy, German Expressionist architecture, elongated twisted structures, black and white stripes, pale wide-eyed characters, candy-color accents against monochrome, swirling curling lines, Day of the Dead palette",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/3/3b/Edwardscissorhandsposter.JPG/250px-Edwardscissorhandsposter.JPG",
+    posterCaption: "Edward Scissorhands (1990)",
+    films: [
+      {cn:"Edward Scissorhands", wiki:"Edward Scissorhands"},
+      {cn:"The Nightmare Before Christmas", wiki:"The Nightmare Before Christmas"},
+      {cn:"Beetlejuice", wiki:"Beetlejuice"},
+      {cn:"Sweeney Todd", wiki:"Sweeney Todd: The Demon Barber of Fleet Street (2007 film)"},
+      {cn:"Corpse Bride", wiki:"Corpse Bride"}
+    ]
+  },
+  {
+    id: "spielberg",
+    region: "west",
+    cn: "斯蒂文·斯皮尔伯格",
+    en: "Steven Spielberg",
+    desc: "标志性的「斯皮尔伯格脸」——主角抬头惊叹的特写。情绪明确不暧昧。光束、剪影、framing-within-framing（画中画构图），常用横向跟拍镜头。",
+    swatches: ["#f0e2b8", "#3a5878", "#b8862a", "#1a1a1a", "#d4795e"],
+    tags: ["Spielberg Face", "聚光光束", "画中画构图", "横向跟拍", "情绪明确"],
+    prompt: "Steven Spielberg style, close-up of wonderstruck face, dramatic backlight beam through fog, frame-within-frame composition (window/door/mirror), sideways tracking shot, golden hour warmth, John Williams cinematic grandeur",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/6/66/E_t_the_extra_terrestrial_ver3.jpg/250px-E_t_the_extra_terrestrial_ver3.jpg",
+    posterCaption: "E.T. (1982)",
+    films: [
+      {cn:"E.T.", wiki:"E.T. the Extra-Terrestrial"},
+      {cn:"Jurassic Park", wiki:"Jurassic Park (film)"},
+      {cn:"Schindler's List", wiki:"Schindler's List"},
+      {cn:"Saving Private Ryan", wiki:"Saving Private Ryan"},
+      {cn:"Close Encounters of the Third Kind", wiki:"Close Encounters of the Third Kind"}
+    ]
+  },
+  {
+    id: "del-toro",
+    region: "west",
+    cn: "吉尔莫·德尔·托罗",
+    en: "Guillermo del Toro",
+    desc: "哥特奇幻 + 色彩双世界。现实=冷蓝，奇幻=暖金，自然=深绿。每种颜色对应一个角色心理状态。机械与生物结合的怪物美学。",
+    swatches: ["#2a4a6a", "#d4a017", "#3a5a3a", "#8b0000", "#4a2a1a"],
+    tags: ["哥特奇幻", "蓝金对立", "怪物美学", "宗教意象", "维多利亚装饰"],
+    prompt: "Guillermo del Toro style, gothic fantasy, dual color worlds (cold blue reality vs warm gold fantasy), Victorian ornate set design, bio-mechanical creature design, candlelit chiaroscuro, melancholic painterly tone, Catholic iconography",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/6/67/Pan%27s_Labyrinth.jpg/250px-Pan%27s_Labyrinth.jpg",
+    posterCaption: "Pan's Labyrinth (2006)",
+    films: [
+      {cn:"Pan's Labyrinth", wiki:"Pan's Labyrinth"},
+      {cn:"The Shape of Water", wiki:"The Shape of Water"},
+      {cn:"Crimson Peak", wiki:"Crimson Peak"},
+      {cn:"Hellboy", wiki:"Hellboy (2004 film)"},
+      {cn:"Pinocchio", wiki:"Guillermo del Toro's Pinocchio"}
+    ]
+  },
+  {
+    id: "wong-kar-wai",
+    region: "asia",
+    cn: "王家卫",
+    en: "Wong Kar-wai",
+    desc: "与摄影师杜可风创造的霓虹诗学。蓝=忧郁，红=欲望，霓虹绿=都市孤独。step-printing 抽帧拖影技术——画面模糊但动作变慢，制造梦呓感。",
+    swatches: ["#c8102e", "#1a3a5c", "#e8c547", "#0d4f3c", "#f4a261"],
+    tags: ["霓虹色彩", "Step-printing 抽帧", "广角变形", "怀旧香港", "墙纸花纹"],
+    prompt: "Wong Kar-wai style, neon red and teal blue color grading, step-printing motion blur, 1960s Hong Kong nostalgia, cigarette smoke, narrow alley framing, qipao silhouettes, melancholic urban loneliness, Christopher Doyle handheld",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/4/45/In_the_Mood_for_Love_movie.jpg/250px-In_the_Mood_for_Love_movie.jpg",
+    posterCaption: "花样年华 In the Mood for Love (2000)",
+    films: [
+      {cn:"花样年华", wiki:"In the Mood for Love"},
+      {cn:"重庆森林", wiki:"Chungking Express"},
+      {cn:"2046", wiki:"2046 (film)"},
+      {cn:"春光乍泄", wiki:"Happy Together (1997 film)"},
+      {cn:"一代宗师", wiki:"The Grandmaster (film)"},
+      {cn:"堕落天使", wiki:"Fallen Angels (1995 film)"}
+    ]
+  },
+  {
+    id: "king-hu",
+    region: "asia",
+    cn: "胡金铨",
+    en: "King Hu",
+    desc: "新派武侠的开山祖。把京剧身段、中国山水画构图、蒙太奇剪辑融为一体。竹林对决最经典——破碎抽象的画面与禅意停顿交替。",
+    swatches: ["#3a5a3a", "#d2b48c", "#8b4513", "#f5deb3", "#1a1a1a"],
+    tags: ["新派武侠", "竹林美学", "京剧身段", "山水构图", "禅意剪辑"],
+    prompt: "King Hu wuxia style, bamboo forest duel, Peking opera choreography, classical Chinese landscape painting composition, swordfighters mid-leap captured in fragmented quick cuts, misty mountain temple, wind in the leaves, Zen contemplative pause",
+    poster: "https://upload.wikimedia.org/wikipedia/en/3/39/Come_drink_poster.jpg",
+    posterCaption: "大醉侠 Come Drink with Me (1966)",
+    films: [
+      {cn:"侠女", wiki:"A Touch of Zen"},
+      {cn:"大醉侠", wiki:"Come Drink with Me"},
+      {cn:"龙门客栈", wiki:"Dragon Inn"},
+      {cn:"空山灵雨", wiki:"Raining in the Mountain"},
+      {cn:"山中传奇", wiki:"Legend of the Mountain"}
+    ]
+  },
+  {
+    id: "shaw-brothers",
+    region: "asia",
+    cn: "邵氏武侠",
+    en: "Shaw Brothers Studio",
+    desc: "六七十年代香港片场美学。Shawscope 宽银幕 + 棚拍假山假水——人造瀑布、彩色滤光洞穴、永恒的夕阳。张彻的暴力悲壮、楚原的迷雾仙侠。",
+    swatches: ["#d4691e", "#8b0000", "#2f4f2f", "#daa520", "#1a1a1a"],
+    tags: ["Shawscope 宽银幕", "棚拍假景", "彩色凝胶灯", "暴力浪漫", "永恒夕阳"],
+    prompt: "Shaw Brothers wuxia style, vibrant Shawscope widescreen, soundstage misty caves with colored gel lighting, perpetual amber magic hour, swirling fog, painted backdrops of cliffs and waterfalls, blood red costume against earth tones, 1970s Hong Kong film grain",
+    poster: "https://upload.wikimedia.org/wikipedia/en/5/5c/One_Armed_Swordsman_movie_poster.jpg",
+    posterCaption: "独臂刀 One-Armed Swordsman (1967)",
+    films: [
+      {cn:"独臂刀", wiki:"The One-Armed Swordsman"},
+      {cn:"刺马", wiki:"The Blood Brothers (1973 film)"},
+      {cn:"天涯明月刀", wiki:"The Magic Blade"},
+      {cn:"流星蝴蝶剑", wiki:"Killer Clans"},
+      {cn:"新独臂刀", wiki:"The New One-Armed Swordsman"}
+    ]
+  },
+  {
+    id: "iwai",
+    region: "asia",
+    cn: "岩井俊二",
+    en: "Shunji Iwai",
+    desc: "日系小清新鼻祖。过曝（overexposed）、柔焦、抒情高光。蓝绿调冬日 + 大量逆光与窗光。少女、雪、信件、初恋的视觉模板。",
+    swatches: ["#e8eef0", "#a8c8d0", "#d8d8c0", "#5a7a8a", "#f0c8c0"],
+    tags: ["过曝高光", "柔焦", "冬日蓝绿", "逆光窗光", "MV 美学"],
+    prompt: "Shunji Iwai style, overexposed soft-focus cinematography, hazy backlit window light, pale blue-green winter palette, lyrical lens flare, school uniform girl in snow, melancholy first-love mood, super 16mm grain, dreamy ethereal atmosphere",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/6/62/Love-Letter-poster-1995.jpg/250px-Love-Letter-poster-1995.jpg",
+    posterCaption: "情书 Love Letter (1995)",
+    films: [
+      {cn:"情书", wiki:"Love Letter (1995 film)"},
+      {cn:"燕尾蝶", wiki:"Swallowtail Butterfly (film)"},
+      {cn:"关于莉莉周的一切", wiki:"All About Lily Chou-Chou"},
+      {cn:"花与爱丽丝", wiki:"Hana and Alice"},
+      {cn:"瑞普·凡·温克尔的新娘", wiki:"A Bride for Rip Van Winkle"}
+    ]
+  },
+  {
+    id: "kurosawa",
+    region: "asia",
+    cn: "黑泽明",
+    en: "Akira Kurosawa",
+    desc: "天气即主角。大雨、迷雾、暴风、泥泞——极端天气强化情绪。多机位同时拍摄战争场面，动作中点剪辑（match on action）。受 wipe 转场启发好莱坞。",
+    swatches: ["#2a2a2a", "#a8a8a8", "#5a4a3a", "#e8e0c8", "#3a4a3a"],
+    tags: ["极端天气", "多机位调度", "动作中点剪辑", "wipe 转场", "黑白构图"],
+    prompt: "Akira Kurosawa style, dramatic weather (torrential rain, mud, fog, blizzard), multi-camera battle choreography, dynamic deep-focus composition, samurai silhouettes, wipe transitions, high-contrast black and white, kinetic crowd staging",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/c/c8/Seven_Samurai_Poster.png/250px-Seven_Samurai_Poster.png",
+    posterCaption: "七武士 Seven Samurai (1954)",
+    films: [
+      {cn:"七武士", wiki:"Seven Samurai"},
+      {cn:"罗生门", wiki:"Rashomon"},
+      {cn:"用心棒", wiki:"Yojimbo"},
+      {cn:"乱", wiki:"Ran (film)"},
+      {cn:"影武者", wiki:"Kagemusha"},
+      {cn:"梦", wiki:"Dreams (1990 film)"}
+    ]
+  },
+  {
+    id: "zhang-yimou",
+    region: "asia",
+    cn: "张艺谋",
+    en: "Zhang Yimou",
+    desc: "色彩即语言。极致饱和的红——大红灯笼、红高粱、红嫁衣。每部片有主色调，画面像中国工笔画。摄影师出身，构图近乎绘画。",
+    swatches: ["#c41e3a", "#d4af37", "#1a5a3a", "#1a3a5c", "#fff5e6"],
+    tags: ["浓烈中国红", "色彩单一片段", "工笔画构图", "群体几何调度", "民俗符号"],
+    prompt: "Zhang Yimou style, intense saturated Chinese red, monochromatic color sequences, traditional Chinese painting composition, ceremonial folk costumes, massive synchronized group choreography, lantern lighting, cinematographer's painterly eye",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/0/08/Hero_poster.jpg/250px-Hero_poster.jpg",
+    posterCaption: "英雄 Hero (2002)",
+    films: [
+      {cn:"大红灯笼高高挂", wiki:"Raise the Red Lantern"},
+      {cn:"英雄", wiki:"Hero (2002 film)"},
+      {cn:"十面埋伏", wiki:"House of Flying Daggers"},
+      {cn:"红高粱", wiki:"Red Sorghum (film)"},
+      {cn:"满城尽带黄金甲", wiki:"Curse of the Golden Flower"},
+      {cn:"影", wiki:"Shadow (2018 film)"}
+    ]
+  },
+  {
+    id: "hou",
+    region: "asia",
+    cn: "侯孝贤",
+    en: "Hou Hsiao-hsien",
+    desc: "长镜头美学。机位静止、距离遥远、轻微 reframe，几乎不剪。空镜、留白、人物在景深里渺小如蚁。受中国山水画启发的诗意写实。",
+    swatches: ["#5a6a5a", "#a8a890", "#6a4a3a", "#3a4a5a", "#d0c8b0"],
+    tags: ["长镜头", "远景静止", "空镜留白", "山水画构图", "诗意写实"],
+    prompt: "Hou Hsiao-hsien style, extremely long static long-take, distant wide-shot composition, characters small within deep landscape, contemplative empty shots, Chinese landscape painting framing, Taiwan rural light, naturalistic observation",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/4/44/Beiqing-chengshi-taiwanese-movie-poster-md.jpg/250px-Beiqing-chengshi-taiwanese-movie-poster-md.jpg",
+    posterCaption: "悲情城市 A City of Sadness (1989)",
+    films: [
+      {cn:"悲情城市", wiki:"A City of Sadness"},
+      {cn:"戏梦人生", wiki:"The Puppetmaster (film)"},
+      {cn:"刺客聂隐娘", wiki:"The Assassin (2015 film)"},
+      {cn:"海上花", wiki:"Flowers of Shanghai"},
+      {cn:"童年往事", wiki:"A Time to Live and a Time to Die"}
+    ]
+  },
+  {
+    id: "koreeda",
+    region: "asia",
+    cn: "是枝裕和",
+    en: "Hirokazu Kore-eda",
+    desc: "受小津影响的家庭剧美学。低机位、长镜头、自然光。镜头如旁观者般耐心凝视。食物、餐桌、日常物件被神圣化——非血缘家庭的温柔注视。",
+    swatches: ["#d8d0b8", "#8a8a6a", "#c8b890", "#5a6a4a", "#f0e8d0"],
+    tags: ["低机位", "自然光", "餐桌戏", "纪录片视角", "小津传统"],
+    prompt: "Hirokazu Kore-eda style, low Ozu-tatami angle, patient long-take observation, soft natural window light, intimate family dinner table, faded earth tones, Kodak 2-perf 35mm gentle grain, social realism, everyday tenderness",
+    poster: "https://upload.wikimedia.org/wikipedia/en/c/c9/Shoplifters_%28film%29.jpg",
+    posterCaption: "小偷家族 Shoplifters (2018)",
+    films: [
+      {cn:"小偷家族", wiki:"Shoplifters (film)"},
+      {cn:"海街日记", wiki:"Our Little Sister"},
+      {cn:"无人知晓", wiki:"Nobody Knows (2004 film)"},
+      {cn:"如父如子", wiki:"Like Father, Like Son (2013 film)"},
+      {cn:"比海更深", wiki:"After the Storm (2016 film)"},
+      {cn:"怪物", wiki:"Monster (2023 Japanese film)"}
+    ]
+  },
+  {
+    id: "miyazaki",
+    region: "anim",
+    cn: "宫崎骏 / 吉卜力",
+    en: "Hayao Miyazaki / Studio Ghibli",
+    desc: "半写实手绘 + 水彩背景。锐利线条人物 + 厚涂柔软的背景画，让角色「跳出」画面。日本乡村与欧洲童话村的混合，自然元素无处不在。",
+    swatches: ["#8ab87a", "#a8d8e8", "#e8d8a8", "#d49060", "#6a8a3a"],
+    tags: ["半写实人物", "水彩背景", "自然元素", "童年纯真", "美食仪式感"],
+    prompt: "Studio Ghibli Miyazaki style, hand-drawn cel-shaded characters with crisp clean lines, lush watercolor painterly background, semi-realistic proportions, Japanese countryside meets European fairytale village, soft golden sunlight, magical wind in grass",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/d/db/Spirited_Away_Japanese_poster.png/250px-Spirited_Away_Japanese_poster.png",
+    posterCaption: "千与千寻 Spirited Away (2001)",
+    films: [
+      {cn:"千与千寻", wiki:"Spirited Away"},
+      {cn:"龙猫", wiki:"My Neighbor Totoro"},
+      {cn:"天空之城", wiki:"Castle in the Sky"},
+      {cn:"魔女宅急便", wiki:"Kiki's Delivery Service"},
+      {cn:"哈尔的移动城堡", wiki:"Howl's Moving Castle (film)"},
+      {cn:"风之谷", wiki:"Nausicaä of the Valley of the Wind (film)"}
+    ]
+  },
+  {
+    id: "shinkai",
+    region: "anim",
+    cn: "新海诚",
+    en: "Makoto Shinkai",
+    desc: "「光的诗人」。镜头炫光、体积光、巨大云团、夕阳天空——超写实风景 + 二次元人物。蓝、橙、金的强烈对比，浓郁的青春思念感。",
+    swatches: ["#f4a261", "#5b8db8", "#e94e77", "#fff5e0", "#2a3a5a"],
+    tags: ["光晕镜头炫光", "巨型云层", "高对比天空", "青春思念", "城市轨道"],
+    prompt: "Makoto Shinkai style, hyper-detailed photorealistic anime background, dramatic volumetric clouds, lens flare and god rays, vivid sunset sky, blue-pink-gold gradient, Japanese train platforms and high school rooftops, melancholy first love",
+    poster: "https://upload.wikimedia.org/wikipedia/en/thumb/0/0b/Your_Name_poster.png/250px-Your_Name_poster.png",
+    posterCaption: "你的名字 Your Name (2016)",
+    films: [
+      {cn:"你的名字", wiki:"Your Name"},
+      {cn:"天气之子", wiki:"Weathering with You"},
+      {cn:"铃芽之旅", wiki:"Suzume"},
+      {cn:"秒速五厘米", wiki:"5 Centimeters per Second"},
+      {cn:"言叶之庭", wiki:"The Garden of Words"}
+    ]
+  },
+  {
+    id: "pixar",
+    region: "anim",
+    cn: "皮克斯",
+    en: "Pixar",
+    desc: "3D CGI 标杆。略夸张的角色比例 + 极致写实的材质、毛发、光照。大眼睛传达情绪。镜头语言完全电影化，关注「光如何打在表面」。",
+    swatches: ["#e94e3a", "#f5c542", "#5ba8d8", "#7ab87a", "#f0e0c8"],
+    tags: ["3D CGI", "夸张比例 + 写实材质", "大眼角色", "电影级灯光", "高饱和"],
+    prompt: "Pixar 3D animation style, slightly exaggerated character proportions with believable anatomy, oversized expressive eyes, photorealistic material and fur shading, cinematic key lighting, vibrant saturated colors, cozy detailed prop-rich environment, emotional storytelling",
+    poster: "https://upload.wikimedia.org/wikipedia/en/0/05/Up_%282009_film%29.jpg",
+    posterCaption: "Up (2009)",
+    films: [
+      {cn:"Up", wiki:"Up (2009 film)"},
+      {cn:"WALL·E", wiki:"WALL-E"},
+      {cn:"Toy Story", wiki:"Toy Story"},
+      {cn:"Inside Out", wiki:"Inside Out (2015 film)"},
+      {cn:"Coco", wiki:"Coco (2017 film)"},
+      {cn:"Finding Nemo", wiki:"Finding Nemo"},
+      {cn:"The Incredibles", wiki:"The Incredibles"}
+    ]
+  }
+];
+
+/* 渲染卡片 */
+function renderCards(filter = "all") {
+  const container = document.getElementById("cards");
+  container.innerHTML = "";
+  const regionMap = { west: "欧美", asia: "亚洲", anim: "动画" };
+  directors
+    .filter(d => filter === "all" || d.region === filter)
+    .forEach(d => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-cover" data-id="${d.id}">
+          <img src="${d.poster}" alt="${d.cn}" loading="lazy"
+               onerror="this.parentElement.style.background='linear-gradient(135deg,#2a3140,#1a1d24)';this.style.display='none'" />
+        </div>
+        <div class="card-body">
+          <span class="card-region">${regionMap[d.region]}</span>
+          <h2>${d.cn}</h2>
+          <div class="card-en">${d.en}</div>
+          <div class="card-desc">${d.desc}</div>
+          <div class="swatches">
+            ${d.swatches.map(c => `<div class="swatch" style="background:${c}" title="${c}"></div>`).join("")}
+          </div>
+          <div class="tags">
+            ${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+          </div>
+          <div class="prompt-label">AI PROMPT KEYWORDS</div>
+          <div class="prompt-box">${d.prompt}</div>
+        </div>
+      `;
+      card.querySelector(".card-cover").addEventListener("click", () => openModal(d));
+      container.appendChild(card);
+    });
+}
+
+/* 弹窗：展开更多参考图 */
+function openModal(d) {
+  const modal = document.getElementById("modal");
+  const inner = document.getElementById("modalInner");
+
+  // 为该导演构造代表作预览卡片（每部电影 → 海报预览 + 点击跳 Google）
+  const filmTiles = d.films.map((film, idx) => {
+    const cn = film.cn || film;
+    const wiki = film.wiki || film;
+    const q = encodeURIComponent(`${cn} ${d.en} film still cinematography`);
+    const tileId = `tile-${d.id}-${idx}`;
+    return `
+      <a href="https://www.google.com/search?q=${q}&tbm=isch" target="_blank" rel="noopener"
+         class="film-tile" id="${tileId}" data-wiki="${encodeURIComponent(wiki)}">
+        <div class="film-tile-img-wrap">
+          <div class="film-tile-loading">⏳ 加载海报…</div>
+        </div>
+        <div class="caption">
+          <div style="font-weight:600;margin-bottom:2px;">${cn}</div>
+          <small style="color:var(--accent);">🔍 点击在 Google 搜图</small>
+        </div>
+      </a>
+    `;
+  }).join("");
+
+  // 外部参考图库
+  const searchQ = encodeURIComponent(`${d.en} cinematography visual style`);
+  const externalLinks = [
+    { name: "Google 图片", q: `https://www.google.com/search?q=${searchQ}&tbm=isch`, desc: "海量剧照" },
+    { name: "Pinterest", q: `https://www.pinterest.com/search/pins/?q=${searchQ}`, desc: "高质量灵感板" },
+    { name: "Letterboxd", q: `https://letterboxd.com/search/${encodeURIComponent(d.en)}/`, desc: "影迷剧照评分" },
+    { name: "Shotdeck", q: `https://shotdeck.com/welcome/search?searchType=director&filter=${encodeURIComponent(d.en)}`, desc: "专业镜头库" },
+    { name: "Film-Grab", q: `https://film-grab.com/?s=${encodeURIComponent(d.en)}`, desc: "高清电影截图" },
+    { name: "Bing 图片", q: `https://www.bing.com/images/search?q=${searchQ}`, desc: "备用搜图" },
+  ];
+
+  inner.innerHTML = `
+    <div class="modal-header">
+      <div>
+        <h2>${d.cn} <span style="color:var(--text-dim);font-weight:normal;font-size:16px;">${d.en}</span></h2>
+        <p>${d.desc}</p>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕ 关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-title">📽️ 代表作（自动加载海报预览，点击跳转 Google 搜更多剧照）</div>
+      <div class="film-grid">${filmTiles}</div>
+
+      <div class="modal-section-title">🎨 主代表作海报</div>
+      <div class="gallery">
+        <a href="https://www.google.com/search?q=${encodeURIComponent(d.posterCaption + ' film still')}&tbm=isch" target="_blank" rel="noopener">
+          <img src="${d.poster}" alt="${d.posterCaption}"
+               onerror="this.style.display='none';this.parentElement.innerHTML='<div style=padding:20px;text-align:center;color:#666>图片加载失败</div>'" />
+          <div class="caption">${d.posterCaption}</div>
+        </a>
+      </div>
+
+      <div class="modal-section-title">🌐 外部参考图库（一键直达更多视觉参考）</div>
+      <div class="search-grid">
+        ${externalLinks.map(l => `
+          <a href="${l.q}" target="_blank" rel="noopener">
+            ${l.name}<small>${l.desc}</small>
+          </a>
+        `).join("")}
+      </div>
+
+      <div class="modal-section-title">💡 完整 AI 提示词（可直接复制）</div>
+      <div class="prompt-box" style="font-size:13px;padding:14px;">${d.prompt}</div>
+    </div>
+  `;
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+
+  // 懒加载每部电影的海报缩略图（Wikipedia REST API）
+  d.films.forEach((film, idx) => {
+    const wiki = decodeURIComponent(film.wiki || film);
+    const tile = document.getElementById(`tile-${d.id}-${idx}`);
+    if (!tile) return;
+    fetchPoster(wiki).then(url => {
+      const wrap = tile.querySelector(".film-tile-img-wrap");
+      if (url) {
+        wrap.innerHTML = `<img src="${url}" alt="${film.cn || film}" loading="lazy"
+          onerror="this.parentElement.innerHTML='<div class=film-tile-fallback>暂无预览<br>点击搜图 →</div>'" />`;
+      } else {
+        wrap.innerHTML = `<div class="film-tile-fallback">暂无预览<br>点击搜图 →</div>`;
+      }
+    });
+  });
+}
+
+// 通过 Wikipedia REST API 获取页面缩略图（带 CORS 支持）
+const posterCache = {};
+async function fetchPoster(title) {
+  if (posterCache[title] !== undefined) return posterCache[title];
+  try {
+    const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`;
+    const r = await fetch(url);
+    if (!r.ok) { posterCache[title] = null; return null; }
+    const data = await r.json();
+    const result = data?.thumbnail?.source || data?.originalimage?.source || null;
+    // 把 Wikipedia 缩略图升级为更大的尺寸
+    const upgraded = result ? result.replace(/\/\d+px-/, "/400px-") : null;
+    posterCache[title] = upgraded;
+    return upgraded;
+  } catch (e) {
+    posterCache[title] = null;
+    return null;
+  }
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("modal").addEventListener("click", e => {
+  if (e.target.id === "modal") closeModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+document.getElementById("filterBar").addEventListener("click", e => {
+  if (e.target.tagName === "BUTTON") {
+    document.querySelectorAll("#filterBar button").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
+    renderCards(e.target.dataset.region);
+  }
+});
+
+renderCards();
+</script>
+</body>
+</html>
